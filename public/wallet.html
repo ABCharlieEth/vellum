@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallet - Vellum</title>
+<meta name="description" content="Vellum is a confidential account on Stellar where the holder chooses who can see.">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body data-page="wallet">
+<header class="top">
+  <a class="brand" href="/"><img src="/mark.svg" alt="" width="26" height="26">Vellum</a>
+  <nav><a href="/wallet" aria-current="page">Wallet</a><a href="/viewer">Viewer desk</a><a href="/check">Check a payment</a></nav>
+  <span class="net">Stellar testnet</span>
+</header>
+<main>
+<div class="lead"><h1>Your account</h1><p>A private balance, and one viewer of your choosing.</p></div>
+<p id="status" class="status" role="status" aria-live="polite" hidden></p>
+<div id="wallet" class="walletbar"></div>
+<div id="stage"></div>
+</main>
+<footer>
+  <p>Vellum runs on Stellar testnet with test funds only. It is built on the OpenZeppelin confidential token library, which is a developer preview: do not treat it as private enough for real money yet. <a href="/#limits">Read the limits</a>.</p>
+</footer>
+<script type="module" src="/app/main.js"></script>
+</body>
+</html>

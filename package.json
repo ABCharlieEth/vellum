@@ -5,13 +5,23 @@
   "type": "module",
   "license": "MIT",
   "description": "A confidential account on Stellar where the holder chooses who can see",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "prestart": "node scripts/build.mjs",
     "start": "node server/main.mjs",
+    "walk": "node scripts/walk.mjs",
+    "test": "cargo test",
     "demo": "node scripts/demo.mjs"
   },
   "dependencies": {
+    "@stellar/freighter-api": "^6.0.2",
     "@stellar/stellar-sdk": "^14.2.0",
     "stellar-confidential-token-sdk": "github:brozorec/stellar-confidential-token-sdk#341a5b9"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
