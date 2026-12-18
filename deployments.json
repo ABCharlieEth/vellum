@@ -1,0 +1,12 @@
+{
+  "testnet": {
+    "passphrase": "Test SDF Network ; September 2015",
+    "rpc": "https://soroban-testnet.stellar.org",
+    "friendbot": "https://friendbot.stellar.org",
+    "registry": "CAW2L5PKRVBKKFLIXKUVIRMMDLDKNUEED4D4D45SLNBYQTI4HP5ADPQ3",
+    "token": "CARXO7WVNJYDEX2DMUBLJHLHDSMOOTXNR6GDP3HL7BO3WQ667QB7QKMH",
+    "verifier": "CCKP6V2F4JAGQKWI6MR6VMD5Q724ZQR54XIF4PVDRQAYMQQ2F34TB2EF",
+    "asset": { "code": "XLM", "id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC", "decimals": 7 },
+    "fromLedger": 6322162
+  }
+}

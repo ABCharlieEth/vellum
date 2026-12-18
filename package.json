@@ -1,0 +1,17 @@
+{
+  "name": "vellum",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A confidential account on Stellar where the holder chooses who can see",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/main.mjs",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^14.2.0",
+    "stellar-confidential-token-sdk": "github:brozorec/stellar-confidential-token-sdk#341a5b9"
+  }
+}
