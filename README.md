@@ -66,12 +66,20 @@ A walk through, with no wallet extension needed:
 6. **Check a payment**: make a request, paste it under "Prove this payment" on the payment in the wallet, paste
    the proof back and check it.
 
+### As a static site
+
+The app is only static files, so any static host can serve it. `npm run build` fills `public/`, and
+`.github/workflows/pages.yml` publishes that folder to GitHub Pages on every push to `main` (set Pages
+"Source" to "GitHub Actions" in the repository settings once). All links are relative, so it works under a
+sub-path. GitHub Pages cannot send the two headers the prover needs for shared memory, so on such a host a
+small service worker (`public/sw.js`) adds them and the page reloads once on the first visit.
+
 ### The same story as tests
 
 ```
 npm run demo    # command line, 7 checks, real proofs, about a minute
 npm start       # in one terminal
-npm run walk    # in another: headless Chrome through all pages, 17 checks (needs google-chrome)
+npm run walk    # in another: headless Chrome through all pages, 18 checks (needs google-chrome)
 cargo test      # the registry contract (needs Rust and the wasm32v1-none target)
 ```
 
@@ -133,6 +141,7 @@ Said plainly, because a privacy tool that overstates itself is worse than none.
 - `web/`: the browser app, plain JavaScript modules, no framework. `core.js` holds the wallet, the proofs, the
   holder's record, the viewer's statement and the passphrase box. Bundled by esbuild into `public/app`.
 - `server/main.mjs`: static files, plus the two headers that switch on shared memory for the prover.
+- `public/sw.js`: adds the same two headers on hosts that cannot send them.
 - `scripts/demo.mjs` and `scripts/walk.mjs`: the two end to end runs.
 
 Proofs are made in the browser with Noir circuits and the Barretenberg prover (about two to four seconds

@@ -78,7 +78,7 @@ function choose() {
   }).catch(() => list.replaceChildren(h('p', {}, 'The registry could not be read. Reload to try again.')));
   return h('section', { class: 'sheet' },
     h('h2', {}, 'Choose who may see this account'),
-    h('p', {}, 'A Vellum account hides its balance and the amounts it sends and receives from everyone except one viewer, and you pick that viewer now: an accountant, a bank, an auditor, or a key you hold yourself. Anyone can enroll as a viewer at the ', h('a', { href: '/viewer' }, 'viewer desk'), '.'),
+    h('p', {}, 'A Vellum account hides its balance and the amounts it sends and receives from everyone except one viewer, and you pick that viewer now: an accountant, a bank, an auditor, or a key you hold yourself. Anyone can enroll as a viewer at the ', h('a', { href: 'viewer' }, 'viewer desk'), '.'),
     h('p', { class: 'warn' }, 'This choice is permanent for this account. The protocol has no way to change it later.'),
     list,
     h('div', { class: 'row' }, byNumber, find),
@@ -171,7 +171,7 @@ function proofPanel(row, line) {
   const out = h('textarea', { rows: '5', readonly: true, hidden: true, spellcheck: 'false' });
   const copyOut = h('button', { hidden: true, onclick: (e) => copy(out.value, e.target) }, 'Copy the proof');
   row.append(h('div', { class: 'proof' },
-    h('p', {}, `Show one person that you ${line.kind === 'sent' ? 'sent' : 'received'} exactly this amount, and nothing else about your account. They make a request at `, h('a', { href: '/check', target: '_blank' }, 'Check a payment'), ', you paste it here, and you hand back the proof. Only they can read it.'),
+    h('p', {}, `Show one person that you ${line.kind === 'sent' ? 'sent' : 'received'} exactly this amount, and nothing else about your account. They make a request at `, h('a', { href: 'check', target: '_blank' }, 'Check a payment'), ', you paste it here, and you hand back the proof. Only they can read it.'),
     request,
     h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => act('Making a zero-knowledge proof for this one payment...', async () => {
       let parsed;

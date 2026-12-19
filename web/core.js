@@ -18,7 +18,7 @@ export let client = null;
 const times = new Map(); // ledger number to close time, filled as event pages pass through
 
 export async function boot() {
-  net = (await (await fetch('/deployments.json')).json()).testnet;
+  net = (await (await fetch(new URL('./deployments.json', import.meta.url))).json()).testnet;
   client = new ChainClient({
     rpcUrl: net.rpc,
     networkPassphrase: net.passphrase,

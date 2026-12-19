@@ -40,4 +40,6 @@ for (const name of ['disclose_recipient', 'disclose_sender']) {
   cpSync(join(circuits, 'disclosure', `${name}.json`), join(OUT, 'circuits', `${name}.json`));
   cpSync(join(circuits, 'disclosure', `${name}.vk.json`), join(OUT, 'circuits', `${name}.vk.json`));
 }
+// The contract addresses the app reads at start.
+cpSync(join(ROOT, 'deployments.json'), join(OUT, 'deployments.json'));
 console.log('built public/app');

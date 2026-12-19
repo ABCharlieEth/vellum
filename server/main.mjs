@@ -20,7 +20,6 @@ createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
   let file;
   if (PAGES[path]) file = join(PUBLIC, PAGES[path]);
-  else if (path === '/deployments.json') file = join(ROOT, 'deployments.json');
   else {
     file = normalize(join(PUBLIC, path));
     if (!file.startsWith(PUBLIC + '/')) file = null;

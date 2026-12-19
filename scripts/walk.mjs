@@ -41,7 +41,7 @@ async function page(path, width = 1280) {
   await send('Page.enable', {}, sessionId);
   await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 }, sessionId);
   const p = {
-    go: async (u) => { await send('Page.navigate', { url: BASE + u }, sessionId); await sleep(2500); },
+    go: async (u) => { await send('Page.navigate', { url: BASE + u }, sessionId); await sleep(1500); await p.until('page start', `document.body?.dataset.ready === '1'`, 60); },
     run: async (expr) => {
       const r = await send('Runtime.evaluate', { expression: `(async()=>{${expr}})()`, awaitPromise: true, returnByValue: true }, sessionId);
       if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
@@ -53,7 +53,7 @@ async function page(path, width = 1280) {
       writeFileSync(join(SHOTS, name + '.png'), Buffer.from(data, 'base64'));
     },
     until: async (what, expr, seconds = 120) => {
-      for (let i = 0; i < seconds; i++) { const v = await p.run('return ' + expr); if (v) return v; await sleep(1000); }
+      for (let i = 0; i < seconds; i++) { const v = await p.run('return ' + expr).catch(() => null); if (v) return v; await sleep(1000); } // a reload mid-check just means: look again
       throw new Error('timed out: ' + what);
     },
     // Click the button with this exact text (inside `within` when given), then wait for the action to end well.
@@ -116,6 +116,7 @@ try {
   const alice = await openAccount(accountant.id);
   const bob = await openAccount(bank.id);
 
+  check('the page has shared memory for the prover', await alice.p.run('return crossOriginIsolated'));
   console.log('3. Alice deposits 100 XLM and merges it');
   await alice.p.fill('.three form:nth-child(1) input', '100');
   await alice.p.press('Deposit');
