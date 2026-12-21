@@ -80,10 +80,11 @@ small service worker (`public/sw.js`) adds them and the page reloads once on the
 npm run demo    # command line, 8 checks, real proofs, about a minute
 npm start       # in one terminal
 npm run walk    # in another: headless Chrome through all pages, 17 checks (needs google-chrome)
+npm run freighter   # the Freighter path of the wallet against a stand-in for the extension, 30 checks
 cargo test      # the registry contract (needs Rust and the wasm32v1-none target)
 ```
 
-Both runs use fresh faucet accounts on testnet each time.
+All three runs use fresh faucet accounts on testnet each time.
 
 ## On testnet
 
@@ -124,9 +125,15 @@ Said plainly, because a privacy tool that overstates itself is worse than none.
   keeps its own record in the browser and offers an encrypted backup; without either, a balance older than
   that cannot be spent from a new device. The viewer desk reads the last seven days only and says so when an
   account is older.
-- **Freighter is written but not tested.** The Freighter path (connect, sign, derive the key from two message
-  signatures) follows the documented API and the SDK's key derivation rules. Everything in the tests uses the
-  built-in demo wallet, a throwaway testnet key kept in the browser's local storage.
+- **Freighter is tested against a stand-in, not against the real extension.** `npm run freighter` runs the
+  wallet page's Freighter path on testnet (connect, open an account, deposit, merge, a private payment, reload
+  and the same key again; and wallet locked, wrong network, a rejected signature, an unfunded account) with a
+  stand-in that answers the message protocol of `@stellar/freighter-api` 6.0.2 as that library's source reads
+  it, and signs with throwaway testnet keys. That covers our side of the API contract. It has not been run
+  with the Freighter extension itself. The stand-in assumes what the library does not state: that
+  `signMessage` signs by SEP-53 and returns the signature as base64, and how the extension answers when it
+  is locked or on another network. The other two runs use the built-in demo wallet, a throwaway testnet key
+  kept in the browser's local storage.
 - **Demo wallet keys are stored unencrypted** in the browser. They are for testnet only.
 - **XLM only.** The token wraps one asset.
 - **No delegated spending, no clawback, no recovery.** The library has them; Vellum does not use them.
@@ -142,7 +149,8 @@ Said plainly, because a privacy tool that overstates itself is worse than none.
   holder's record, the viewer's statement and the passphrase box. Bundled by esbuild into `public/app`.
 - `server/main.mjs`: static files, plus the two headers that switch on shared memory for the prover.
 - `public/sw.js`: adds the same two headers on hosts that cannot send them.
-- `scripts/demo.mjs` and `scripts/walk.mjs`: the two end to end runs.
+- `scripts/demo.mjs` and `scripts/walk.mjs`: the two end to end runs. `scripts/freighter.mjs`: the Freighter
+  path with a stand-in for the extension.
 
 Proofs are made in the browser with Noir circuits and the Barretenberg prover (about two to four seconds
 each). Viewing keys and backups are encrypted with PBKDF2 (SHA-256, 600,000 rounds) and AES-256-GCM through

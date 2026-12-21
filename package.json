@@ -13,6 +13,7 @@
     "prestart": "node scripts/build.mjs",
     "start": "node server/main.mjs",
     "walk": "node scripts/walk.mjs",
+    "freighter": "node scripts/freighter.mjs",
     "test": "cargo test",
     "demo": "node scripts/demo.mjs"
   },

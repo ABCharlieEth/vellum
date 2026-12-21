@@ -2,7 +2,7 @@
 // the holder's journal, the viewer's statement and the passphrase box.
 // Nothing here talks to a Vellum server: the browser reads and writes the chain itself.
 import { Address, Keypair, nativeToScVal, scValToNative, xdr } from '@stellar/stellar-sdk';
-import { isConnected, requestAccess, signTransaction, signMessage } from '@stellar/freighter-api';
+import { isConnected, requestAccess, getNetwork, signTransaction, signMessage } from '@stellar/freighter-api';
 import {
   ChainClient, CircuitProver, MemoryStore, StateEngine, H,
   addressToField, auditTransferRecipientChannel, auditTransferSenderChannel, auditWithdraw,
@@ -118,17 +118,29 @@ export function useDemo(address) {
 
 const freighterFail = (e) => new Error(typeof e === 'string' ? e : e?.message || 'Freighter refused the request.');
 
+/** Freighter must be on the network this app runs on: a key or a signature made on another one is of no use here. */
+async function freighterOnNet() {
+  const where = await getNetwork();
+  if (where.error) throw freighterFail(where.error);
+  if (where.networkPassphrase !== net.passphrase) throw new Error('Freighter is on another network. Switch it to Testnet in the wallet and try again.');
+}
+
 export async function useFreighter() {
   const found = await isConnected();
   if (!found.isConnected) throw new Error('Freighter was not found in this browser. Install it, or use a demo wallet.');
   const access = await requestAccess();
   if (access.error) throw freighterFail(access.error);
   const address = access.address;
+  if (!address) throw new Error('Freighter gave no address. Unlock it, allow this site and try again.');
+  await freighterOnNet();
+  const known = await client.server.getAccount(address).then(() => true, (e) => { if (/not found/i.test(String(e?.message))) return false; throw e; });
+  if (!known) throw new Error('This Freighter account is not funded on testnet yet. Fund it with testnet XLM (Friendbot) and connect again.');
   Object.assign(session, {
     kind: 'freighter', name: 'Freighter', address, secret: null,
     signer: {
       publicKey: address,
       async sign(txXdr) {
+        await freighterOnNet();
         const res = await signTransaction(txXdr, { networkPassphrase: net.passphrase, address });
         if (res.error) throw freighterFail(res.error);
         return res.signedTxXdr;
@@ -152,6 +164,7 @@ export function forgetWallet() {
 }
 
 async function freighterSignature(text) {
+  await freighterOnNet();
   const res = await signMessage(text, { networkPassphrase: net.passphrase, address: session.address });
   if (res.error) throw freighterFail(res.error);
   if (res.signerAddress && res.signerAddress !== session.address) throw new Error('Freighter signed with another account. Switch it back and try again.');
