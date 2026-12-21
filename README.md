@@ -77,9 +77,9 @@ small service worker (`public/sw.js`) adds them and the page reloads once on the
 ### The same story as tests
 
 ```
-npm run demo    # command line, 7 checks, real proofs, about a minute
+npm run demo    # command line, 8 checks, real proofs, about a minute
 npm start       # in one terminal
-npm run walk    # in another: headless Chrome through all pages, 18 checks (needs google-chrome)
+npm run walk    # in another: headless Chrome through all pages, 17 checks (needs google-chrome)
 cargo test      # the registry contract (needs Rust and the wasm32v1-none target)
 ```
 
