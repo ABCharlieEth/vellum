@@ -63,7 +63,8 @@ npm start
 
 Then open http://127.0.0.1:8950. `npm start` builds the browser app first, then serves it. Set `PORT` to use
 another port. The server only hands out static files: every key, proof and decryption happens in the browser,
-and the browser talks to the Stellar RPC directly.
+and the browser talks to the Stellar RPC directly. The prover also downloads its public setup data from
+`crs.aztec.network` the first time.
 
 A walk through, with no wallet extension needed:
 
@@ -154,6 +155,8 @@ Said plainly, because a privacy tool that overstates itself is worse than none.
   is locked or on another network. The other two runs use the built-in demo wallet, a throwaway testnet key
   kept in the browser's local storage.
 - **Demo wallet keys are stored unencrypted** in the browser. They are for testnet only.
+- **With Freighter the account key stays in the tab's session storage** until you disconnect or close the tab, so that
+  you do not sign for every step.
 - **Fees are high and not tuned.** On testnet on 22 December 2026 the network charged about 213 to 219 test XLM
   to enroll a viewer, 15 to open an account, 49 to 50 for a deposit and for a private payment, and about 0.01 or
   less for a withdrawal or a merge. A demo wallet starts with 10,000 test XLM. We have not worked on this yet.
