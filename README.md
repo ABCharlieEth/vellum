@@ -53,6 +53,8 @@ SDK). Vellum puts that proof into a request and answer between two people. See [
 
 ## How to run
 
+Live on Stellar testnet: https://abcharlieeth.github.io/vellum/ (nothing to install). To run it yourself:
+
 Needs Node 20 or newer, a current browser and an internet connection. No keys, no accounts and no environment
 settings.
 
@@ -88,8 +90,7 @@ A walk through, with no wallet extension needed:
 The app is only static files, so any static host can serve it. `npm run build` fills `public/`, and
 `.github/workflows/pages.yml` publishes that folder to GitHub Pages on every push to `main` (set Pages
 "Source" to "GitHub Actions" in the repository settings once). All links are relative, so it works under a
-sub-path. The planned public address is `https://abcharlieeth.github.io/vellum/`; it is not live yet, so run it
-locally. GitHub Pages cannot send the two headers the prover needs for shared memory, so on such a host a
+sub-path. The live copy at https://abcharlieeth.github.io/vellum/ is served this way. GitHub Pages cannot send the two headers the prover needs for shared memory, so on such a host a
 small service worker (`public/sw.js`) adds them and the page reloads once on the first visit.
 
 ### The same story as tests
