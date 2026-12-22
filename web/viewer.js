@@ -7,6 +7,7 @@ import {
 import { h, $, act, when, xlm, copy, field, readFile, viewerName, walletBar } from './ui.js';
 
 const open = new Map(); // viewer number to secret, for this page only
+let redrawBar = () => {};
 let reading = null; // { id, events, accounts, statement }
 const KIND = { open: 'Account opened', deposit: 'Deposit', merge: 'Merge', withdraw: 'Withdrawal', sent: 'Sent', received: 'Received' };
 
@@ -33,6 +34,7 @@ function make() {
         saveKeys([...keys(), box]);
         open.set(made.id, made.secret);
         e.target.reset();
+        redrawBar();
         await read(made.id);
         return `You are viewer ${made.id}. Download the key file, then give your number or link to the people you will read for.`;
       }); } }, field('Name holders will see', name), field('Passphrase that locks the key', pass), h('button', { class: 'primary' }, 'Make a viewing key and enroll it'))
@@ -126,6 +128,6 @@ function sheet(st) {
 
 export function start() {
   resumeWallet();
-  walletBar(draw);
+  redrawBar = walletBar(draw);
   draw();
 }

@@ -7,7 +7,16 @@ holder when the account opens, can read them: an accountant, a bank, an auditor,
 Everyone else sees that a payment happened, not how much. A holder can also prove one single payment to any
 third party with a zero-knowledge proof, without showing anything else.
 
-Built for Stellar Hacks: Full Orbit. Runs on Stellar testnet.
+Built for Stellar Hacks: Full Orbit. Runs on Stellar testnet, with test funds only. The library underneath is a
+developer preview and its on-chain verifier accepts proofs that are not zero-knowledge today, so do not treat
+Vellum as private yet: see [Limits](#limits-and-what-is-not-done).
+
+```
+git clone https://github.com/ABCharlieEth/vellum && cd vellum && npm install && npm start
+```
+
+Then open http://127.0.0.1:8950 and follow "Try it, playing both sides" on the first page. No keys, no accounts,
+no wallet extension and no settings are needed.
 
 ## Who it is for
 
@@ -20,8 +29,9 @@ Built for Stellar Hacks: Full Orbit. Runs on Stellar testnet.
 ## What is new
 
 Confidential tokens on Stellar (the OpenZeppelin library) come with an auditor: a key that can read accounts.
-In the reference setup there is one auditor for everybody, set by whoever deployed the token, and the public
-demo keeps that auditor's secret in its repository.
+The existing [confidential token demo](https://github.com/brozorec/stellar-confidential-token-demo) has one
+auditor for everybody, set with the deployment, and publishes that auditor's secret in its source
+(`auditorSecretHex` in `packages/app/lib/deployment.ts`) so that anyone can try the role.
 
 Vellum turns that around:
 
@@ -29,6 +39,8 @@ Vellum turns that around:
   and gets a number. Keys can never be changed and there is no admin. The token reads keys from it.
 - **The holder picks the viewer** when the account opens. Every payment is then encrypted on chain to the two
   viewers the two parties chose. A viewer reads the accounts that chose it and nothing else.
+- **A link for holders**: a viewer sends `wallet?viewer=12`, and the wallet opens with that viewer picked. The
+  holder still confirms it, and is told that names in the open registry prove nothing.
 - **A viewer desk**: the viewing key is made in the browser, stored only under a passphrase, and exported as an
   encrypted key file. The desk lists the accounts that chose the viewer and builds a statement for each, and
   every balance it shows is checked against the commitment the chain holds.
@@ -40,9 +52,13 @@ Vellum turns that around:
   history.
 - **No stored account key**: the confidential key is derived from a wallet signature each time.
 
+The confidential token contract, its circuits, the client library and the single payment proofs come from the
+projects named under [Credits](#credits). The registry, the app and its checks are ours.
+
 ## How to run
 
-Needs Node 20 or newer. No keys, no accounts and no environment settings.
+Needs Node 20 or newer, a current browser and an internet connection. No keys, no accounts and no environment
+settings.
 
 ```
 npm install
@@ -55,23 +71,28 @@ and the browser talks to the Stellar RPC directly.
 
 A walk through, with no wallet extension needed:
 
-1. **Viewer desk**: New demo wallet, type a name and a passphrase, "Make a viewing key and enroll it". Note
-   the viewer number.
-2. **Wallet**: New demo wallet, find that number, open the account (a proof is made in the page), deposit,
-   merge.
-3. Make a second demo wallet (it becomes "Bob"), open its account under any viewer, copy its address. Switch
-   back to the first wallet and pay it privately.
-4. Switch "Read as" between You, Your viewer and Everyone.
-5. Back at the **viewer desk**, open the desk and read the statement.
-6. **Check a payment**: make a request, paste it under "Prove this payment" on the payment in the wallet, paste
-   the proof back and check it.
+1. **Viewer desk**: press "New demo wallet" (it becomes "Alice"), type a name and a passphrase, press "Make a
+   viewing key and enroll it". You get a viewer number.
+2. **Wallet**: the same demo wallet is still in use and your own viewer number is already picked. Press "Open my
+   account under viewer ...": the proof is made in the page. Type 100 under Deposit, press "Deposit", then
+   "Merge".
+3. Switch "Read as" between You, Your viewer and Everyone.
+4. Press "New demo wallet" again (it becomes "Bob") and open its account too. Pick Alice under "Switch demo
+   wallet", press "Bob" under the receiving address, type an amount and press "Send". Now "Everyone" shows a
+   hatched bar where you read the amount.
+5. **Viewer desk**: unlock your key with the passphrase and press "Read statement" next to an account. These are
+   the same figures, read with the viewer's key only and checked against the chain.
+6. **Check a payment**: press "Make a request" and copy it. In the wallet press "Prove this payment" on the
+   payment, paste the request, press "Make the proof" and copy it. Paste it back at "Check a payment" and press
+   "Check the proof".
 
 ### As a static site
 
 The app is only static files, so any static host can serve it. `npm run build` fills `public/`, and
 `.github/workflows/pages.yml` publishes that folder to GitHub Pages on every push to `main` (set Pages
 "Source" to "GitHub Actions" in the repository settings once). All links are relative, so it works under a
-sub-path. GitHub Pages cannot send the two headers the prover needs for shared memory, so on such a host a
+sub-path. The planned public address is `https://abcharlieeth.github.io/vellum/`; it is not live yet, so run it
+locally. GitHub Pages cannot send the two headers the prover needs for shared memory, so on such a host a
 small service worker (`public/sw.js`) adds them and the page reloads once on the first visit.
 
 ### The same story as tests
@@ -80,20 +101,21 @@ small service worker (`public/sw.js`) adds them and the page reloads once on the
 npm run demo    # command line, 8 checks, real proofs, about a minute
 npm start       # in one terminal
 npm run walk    # in another: headless Chrome through all pages, 17 checks (needs google-chrome)
-npm run freighter   # the Freighter path of the wallet against a stand-in for the extension, 30 checks
-cargo test      # the registry contract (needs Rust and the wasm32v1-none target)
+npm run freighter   # with the app running: the wallet's Freighter path against a stand-in, 30 checks
+cargo test      # the registry contract, 4 tests (needs Rust and the wasm32v1-none target)
 ```
 
-All three runs use fresh faucet accounts on testnet each time.
+`demo`, `walk` and `freighter` use fresh faucet accounts on testnet each time. If the app runs on another port,
+tell `walk` and `freighter` with `VELLUM_URL=http://127.0.0.1:PORT`.
 
 ## On testnet
 
 | What | Address |
 | --- | --- |
-| Viewer registry (ours) | `CAW2L5PKRVBKKFLIXKUVIRMMDLDKNUEED4D4D45SLNBYQTI4HP5ADPQ3` |
-| Confidential token (ours, on the OpenZeppelin library, wraps XLM) | `CARXO7WVNJYDEX2DMUBLJHLHDSMOOTXNR6GDP3HL7BO3WQ667QB7QKMH` |
-| Proof verifier (shared developer preview deployment, not ours) | `CCKP6V2F4JAGQKWI6MR6VMD5Q724ZQR54XIF4PVDRQAYMQQ2F34TB2EF` |
-| XLM token contract | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` |
+| Viewer registry (ours) | [`CAW2L5PKRVBKKFLIXKUVIRMMDLDKNUEED4D4D45SLNBYQTI4HP5ADPQ3`](https://stellar.expert/explorer/testnet/contract/CAW2L5PKRVBKKFLIXKUVIRMMDLDKNUEED4D4D45SLNBYQTI4HP5ADPQ3) |
+| Confidential token (ours, on the OpenZeppelin library, wraps XLM) | [`CARXO7WVNJYDEX2DMUBLJHLHDSMOOTXNR6GDP3HL7BO3WQ667QB7QKMH`](https://stellar.expert/explorer/testnet/contract/CARXO7WVNJYDEX2DMUBLJHLHDSMOOTXNR6GDP3HL7BO3WQ667QB7QKMH) |
+| Proof verifier (shared developer preview deployment, not ours) | [`CCKP6V2F4JAGQKWI6MR6VMD5Q724ZQR54XIF4PVDRQAYMQQ2F34TB2EF`](https://stellar.expert/explorer/testnet/contract/CCKP6V2F4JAGQKWI6MR6VMD5Q724ZQR54XIF4PVDRQAYMQQ2F34TB2EF) |
+| XLM token contract | [`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
 
 They are also in `deployments.json`, which the app reads.
 
