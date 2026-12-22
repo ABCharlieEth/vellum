@@ -12,7 +12,7 @@ import {
   ChainClient, CircuitProver, MemoryStore, StateEngine, H,
   addressToField, auditTransferRecipientChannel, auditTransferSenderChannel, auditWithdraw,
   buildRegisterWitness, buildTransferWitness, buildWithdrawWitness, commit, deriveKeys,
-  fetchEvents, keypairSigner, pointToBytes, randomScalar, scalarMul,
+  hybridFetchEvents, keypairSigner, pointToBytes, randomScalar, scalarMul,
   submitDeposit, submitMerge, submitRegister, submitTransfer, submitWithdraw,
 } from 'stellar-confidential-token-sdk';
 import { loadCircuit } from 'stellar-confidential-token-sdk/proving/artifacts';
@@ -40,11 +40,19 @@ async function account(name) {
 async function enroll(who, label) {
   const secret = randomScalar();
   const point = scalarMul(secret, H);
-  const done = await client.invoke(net.registry, 'enroll', [
+  const once = () => client.invoke(net.registry, 'enroll', [
     new Address(who.address).toScVal(),
     nativeToScVal(label, { type: 'string' }),
     xdr.ScVal.scvBytes(Buffer.from(pointToBytes(point))),
   ], who.signer);
+  // Somebody else on testnet may take the number this was prepared for. That one fails, so prepare it again.
+  let done = null;
+  for (let left = 3; !done; left--) {
+    try { done = await once(); } catch (e) {
+      if (left <= 0 || !/failed on-chain/.test(e.message)) throw e;
+      await new Promise((r) => setTimeout(r, Math.random() * 6000));
+    }
+  }
   const id = scValToNative(done.returnValue);
   console.log(`  ${label}: viewer ${id} (${done.hash})`);
   return { id, secret, point, label };
@@ -99,7 +107,7 @@ const wProof = await provers.withdraw.prove(ww.inputs);
 console.log(`  withdraw ${(await submitWithdraw(client, bob.signer, bob.address, bob.address, 10n * XLM, ww, wProof.proof)).hash}`);
 
 step('7. What each viewer can read from the chain with their own key');
-const { events } = await fetchEvents(client, { startLedger: net.fromLedger });
+const { events } = await hybridFetchEvents(client, undefined, { fromLedger: net.fromLedger });
 const evT = events.find((e) => e.type === 'transfer' && e.from === alice.address && e.to === bob.address);
 const evW = events.find((e) => e.type === 'withdraw' && e.from === bob.address);
 const aliceOnChain = await client.confidentialBalance(alice.address);
