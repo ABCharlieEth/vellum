@@ -228,7 +228,7 @@ function backup() {
   const restorePass = h('input', { type: 'password', placeholder: 'Passphrase of the backup', autocomplete: 'off' });
   return h('section', { class: 'sheet' },
     h('h2', {}, 'Backup'),
-    h('p', {}, 'Your account key is made from your wallet, so it is never stored and cannot be lost while you have the wallet. The record of your balance is different: the network keeps only about seven days of history, so after that this browser holds the only copy of the numbers needed to spend. Keep an encrypted backup.'),
+    h('p', {}, 'Your account key is made from a signature of your wallet, so it needs no backup while you have the wallet. The record of your balance is different: the network keeps only about seven days of history, so after that this browser holds the only copy of the numbers needed to spend, encrypted. Keep an encrypted backup, and make a new one after you move funds.'),
     h('div', { class: 'row' }, pass, h('button', { onclick: () => act('Encrypting...', async () => {
       const box = await seal({ address: session.address, token: net.token, state: journal.state }, pass.value, { kind: 'account-backup', address: session.address, token: net.token, made: new Date().toISOString() });
       download(`vellum-backup-${session.address.slice(0, 6)}.json`, JSON.stringify(box, null, 2)); pass.value = '';
@@ -236,8 +236,7 @@ function backup() {
     }) }, 'Download encrypted backup')),
     h('div', { class: 'row' }, file, restorePass, h('button', { onclick: () => act('Opening the backup...', async () => {
       const inner = await unseal(await readFile(file), restorePass.value);
-      if (inner.address !== session.address || inner.token !== net.token) throw new Error('This backup belongs to another account.');
-      store.set(journal.key, inner.state); journal.state = inner.state; restorePass.value = '';
+      await journal.restore(inner); restorePass.value = '';
       return refresh('Backup restored and checked against the chain.');
     }) }, 'Restore')));
 }

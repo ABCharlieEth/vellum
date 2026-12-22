@@ -25,7 +25,7 @@ function make() {
     h('h2', {}, 'Become a viewer'),
     h('p', {}, 'A viewer holds a viewing key. The public half goes into the open registry under a number. Account holders pick that number when they open an account, and from then on you can read the amounts and balances of those accounts, and of no others. You can never move their funds.'),
     session.address
-      ? h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); act('Making the key and enrolling its public half, about 10 seconds...', async () => {
+      ? h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); act('Making the key and enrolling its public half, about 10 seconds, longer when others enroll in the same moment...', async () => {
         if (pass.value.length < 8) throw new Error('Use a passphrase of at least 8 characters.');
         const label = name.value.trim();
         if (!label || new TextEncoder().encode(label).length > 48) throw new Error('Use a shorter name: the registry holds 48 bytes, and letters outside English take two or three each.');

@@ -28,32 +28,28 @@ no wallet extension and no settings are needed.
 
 ## What is new
 
-Confidential tokens on Stellar (the OpenZeppelin library) come with an auditor: a key that can read accounts.
-The existing [confidential token demo](https://github.com/brozorec/stellar-confidential-token-demo) has one
-auditor for everybody, set with the deployment, and publishes that auditor's secret in its source
-(`auditorSecretHex` in `packages/app/lib/deployment.ts`) so that anyone can try the role.
+Confidential tokens on Stellar come from the OpenZeppelin library. It already lets an auditor, a key that can read
+amounts, be registered under a number, and stores one number per account. The existing
+[confidential token demo](https://github.com/brozorec/stellar-confidential-token-demo) uses one auditor for
+everybody and publishes that auditor's secret in its source (`auditorSecretHex` in
+`packages/app/lib/deployment.ts`) so that anyone can try the role. Vellum hands the choice to the account holder.
 
-Vellum turns that around:
+New here:
 
-- **An open viewer registry** (`contracts/registry`, written for this project). Anyone enrolls a viewing key
-  and gets a number. Keys can never be changed and there is no admin. The token reads keys from it.
-- **The holder picks the viewer** when the account opens. Every payment is then encrypted on chain to the two
-  viewers the two parties chose. A viewer reads the accounts that chose it and nothing else.
-- **A link for holders**: a viewer sends `wallet?viewer=12`, and the wallet opens with that viewer picked. The
-  holder still confirms it, and is told that names in the open registry prove nothing.
+- **An open viewer registry** (`contracts/registry`). Anyone enrolls a viewing key and gets a number. Nobody
+  approves it, no one can change a key afterwards, and the registry has no admin. The token reads keys from it.
+- **The holder picks the viewer when the account opens**, in an app a person can use. A viewer can send a link,
+  `wallet?viewer=12`, that opens the wallet with that viewer picked; the holder still confirms it, and is told
+  that names in an open registry prove nothing.
 - **A viewer desk**: the viewing key is made in the browser, stored only under a passphrase, and exported as an
   encrypted key file. The desk lists the accounts that chose the viewer and builds a statement for each, and
   every balance it shows is checked against the commitment the chain holds.
 - **"Read as" in the wallet**: the holder switches the same activity list between what they see, what their
   viewer sees and what the public sees.
-- **Proof of one payment**: sender or receiver answers a third party's request with a zero-knowledge proof. The
-  third party checks it in the browser against the chain and learns that one amount, nothing more.
-- **Encrypted backup** of the numbers needed to spend, because the network keeps only about seven days of
-  history.
-- **No stored account key**: the confidential key is derived from a wallet signature each time.
 
-The confidential token contract, its circuits, the client library and the single payment proofs come from the
-projects named under [Credits](#credits). The registry, the app and its checks are ours.
+Not ours, used here: the confidential token itself, its circuits and the encryption to both parties' auditors
+(OpenZeppelin), and the client library with key derivation and the proof of a single payment (Boyan Barakov's
+SDK). Vellum puts that proof into a request and answer between two people. See [Credits](#credits).
 
 ## How to run
 
@@ -102,10 +98,11 @@ npm run demo    # command line, 8 checks, real proofs, about a minute
 npm start       # in one terminal
 npm run walk    # in another: headless Chrome through all pages, 17 checks (needs google-chrome)
 npm run freighter   # with the app running: the wallet's Freighter path against a stand-in, 30 checks
-cargo test      # the registry contract, 4 tests (needs Rust and the wasm32v1-none target)
+npm run record  # the balance record and backups, after npm run build
+cargo test      # both contracts, 9 tests (needs Rust and the wasm32v1-none target)
 ```
 
-`demo`, `walk` and `freighter` use fresh faucet accounts on testnet each time. If the app runs on another port,
+`demo`, `walk`, `freighter` and `record` use fresh faucet accounts on testnet each time. If the app runs on another port,
 tell `walk` and `freighter` with `VELLUM_URL=http://127.0.0.1:PORT`.
 
 ## On testnet
@@ -144,7 +141,7 @@ Said plainly, because a privacy tool that overstates itself is worse than none.
   amounts and balances are hidden.
 - **A viewer cannot be changed** after the account opens. The protocol has no call for it.
 - **Seven days of history.** The RPC keeps about seven days of events and no indexer is set up. The wallet
-  keeps its own record in the browser and offers an encrypted backup; without either, a balance older than
+  keeps its own encrypted record in the browser and offers an encrypted backup; without either, a balance older than
   that cannot be spent from a new device. The viewer desk reads the last seven days only and says so when an
   account is older.
 - **Freighter is tested against a stand-in, not against the real extension.** `npm run freighter` runs the
@@ -157,22 +154,27 @@ Said plainly, because a privacy tool that overstates itself is worse than none.
   is locked or on another network. The other two runs use the built-in demo wallet, a throwaway testnet key
   kept in the browser's local storage.
 - **Demo wallet keys are stored unencrypted** in the browser. They are for testnet only.
+- **Fees are high and not tuned.** On testnet on 22 December 2026 the network charged about 213 to 219 test XLM
+  to enroll a viewer, 15 to open an account, 49 to 50 for a deposit and for a private payment, and about 0.01 or
+  less for a withdrawal or a merge. A demo wallet starts with 10,000 test XLM. We have not worked on this yet.
 - **XLM only.** The token wraps one asset.
 - **No delegated spending, no clawback, no recovery.** The library has them; Vellum does not use them.
-- **The shared verifier is not ours.** If its deployment on testnet goes away, a new one must be deployed and
-  the token redeployed against it.
+- **The proof verifier has to be trusted.** It is a shared contract with its own admin, who can change its
+  verification keys, so that admin could block every account or accept false proofs. The token cannot switch to
+  another verifier. Until Vellum has its own verifier, that admin has to be trusted. If the shared deployment goes
+  away, a new one must be deployed and the token redeployed against it.
 - Testnet is reset from time to time. After a reset the contracts must be deployed again.
 
 ## How it is built
 
-- `contracts/registry`: the open viewer registry, original to this project. Soroban, Rust, 4 tests.
-- `contracts/token`: the OpenZeppelin confidential token, bound to XLM, the verifier and the registry.
+- `contracts/registry`: the open viewer registry, original to this project. Soroban, Rust, 7 tests.
+- `contracts/token`: the OpenZeppelin confidential token, bound to XLM, the verifier and the registry, 2 tests.
 - `web/`: the browser app, plain JavaScript modules, no framework. `core.js` holds the wallet, the proofs, the
   holder's record, the viewer's statement and the passphrase box. Bundled by esbuild into `public/app`.
 - `server/main.mjs`: static files, plus the two headers that switch on shared memory for the prover.
 - `public/sw.js`: adds the same two headers on hosts that cannot send them.
 - `scripts/demo.mjs` and `scripts/walk.mjs`: the two end to end runs. `scripts/freighter.mjs`: the Freighter
-  path with a stand-in for the extension.
+  path with a stand-in for the extension. `scripts/record.mjs`: the balance record and its backups.
 
 Proofs are made in the browser with Noir circuits and the Barretenberg prover (about two to four seconds
 each). Viewing keys and backups are encrypted with PBKDF2 (SHA-256, 600,000 rounds) and AES-256-GCM through

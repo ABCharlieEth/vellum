@@ -52,6 +52,9 @@ export function say(text, kind = '') {
 function inWords(error) {
   const text = explain(error);
   if (/error #10\)/.test(text)) return 'The wallet does not hold enough public XLM for this.'; // the XLM token contract's own code
+  const refused = text.match(/rejected the operation \(error #(\d+)\)/);
+  if (refused) return `The contract refused this step, so nothing changed. Refresh and try again. If it happens again, the code is ${refused[1]}.`;
+  if (/failed on-chain/.test(text)) return 'The network took the transaction but it failed, so nothing changed apart from its fee. Refresh and try again.';
   if (!/HostError|Error\((Contract|WasmVm|Auth|Value|Budget|Storage|Context)|Diagnostic|scv[A-Z]|^\s*[[{]|\n/.test(text)) return text;
   const code = text.match(/Error\(\w+, #?\w+\)/)?.[0];
   return `The network refused this step. Refresh and try again${code ? `. If it happens again, the code is ${code}` : ''}.`;
