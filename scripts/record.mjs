@@ -4,7 +4,7 @@
 //
 //   npm run build && npm run record
 import { build } from 'esbuild';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -15,6 +15,7 @@ globalThis.sessionStorage = box();
 
 // The same sources the page is built from, bundled for Node. core.js reads its files next to the bundle: hand it the built ones.
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+if (!existsSync(join(ROOT, 'public', 'app', 'circuits'))) { console.error('Run "npm run build" first.'); process.exit(1); }
 const dir = mkdtempSync(join(ROOT, 'public', 'app', 'record-'));
 await build({
   stdin: { contents: "export * from './core.js'; export { checkBundle, generateKeys, newRequest } from './check-core.js';", resolveDir: join(ROOT, 'web') },
