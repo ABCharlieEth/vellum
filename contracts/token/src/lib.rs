@@ -1,9 +1,14 @@
 //! Vellum token: a confidential wrapper around one Stellar token.
 //!
-//! This is OpenZeppelin's confidential token with no hooks: no admin, no
-//! freeze, no clawback. Nobody can stop an account or seize a balance. The
-//! only party that can see into an account is the viewer that account chose
-//! when it registered, looked up in the registry given at construction.
+//! This is OpenZeppelin's confidential token with no hooks: the token itself
+//! has no admin, no freeze and no clawback. The only party that can see into
+//! an account is the viewer that account chose when it registered, looked up
+//! in the registry given at construction.
+//!
+//! One party has to be trusted. The proof verifier is a shared contract that
+//! is not ours, with its own admin, who can change its verification keys and
+//! so decide which proofs this token accepts. That holds until Vellum has a
+//! verifier of its own.
 #![no_std]
 
 use soroban_sdk::{contract, contractimpl, Address, Bytes, Env};
