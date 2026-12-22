@@ -268,11 +268,14 @@ export async function enrollViewer(name) {
     nativeToScVal(name, { type: 'string' }),
     xdr.ScVal.scvBytes(pointToBytes(scalarMul(secret, H))),
   ], signer);
-  // Numbers count up, so when two people enroll in the same moment only the first gets the number both
-  // prepared for and the other transaction fails. The failed one changed nothing: prepare it again.
+  // Numbers count up, so when several people enroll in the same moment only the first gets the number they
+  // all prepared for and the other transactions fail. A failed one changed nothing: wait a little and prepare again.
   let done = null;
   for (let left = 3; !done; left--) {
-    try { done = await enroll(); } catch (e) { if (left <= 1 || !/failed on-chain/.test(String(e?.message))) throw e; }
+    try { done = await enroll(); } catch (e) {
+      if (left <= 0 || !/failed on-chain/.test(String(e?.message))) throw e;
+      await new Promise((r) => setTimeout(r, Math.random() * 6000));
+    }
   }
   return { id: Number(scValToNative(done.returnValue)), secret, hash: done.hash };
 }

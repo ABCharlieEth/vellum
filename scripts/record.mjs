@@ -25,7 +25,7 @@ const netFetch = globalThis.fetch;
 globalThis.fetch = async (url, init) => (String(url).startsWith('file:') ? new Response(await readFile(fileURLToPath(String(url).replace(/record-[^/]+\//, '')))) : netFetch(url, init));
 const core = await import(pathToFileURL(join(dir, 'core.mjs')).href).finally(() => rmSync(dir, { recursive: true }));
 const { checkBundle, generateKeys, newRequest } = core;
-const { setUltraHonkBackendLoader } = await import('stellar-confidential-token-sdk');
+const { setUltraHonkBackendLoader, submitDeposit } = await import('stellar-confidential-token-sdk');
 
 let failed = 0;
 const check = (what, ok) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failed++; };
@@ -106,7 +106,21 @@ core.useDemo(alice);
 await device.sync();
 check('Alice has 22 XLM left', device.state.spendable.v === 22n * XLM && device.checked.ok);
 
-console.log('6. The proof of that payment');
+console.log('6. The balance moves between making a proof and sending it');
+const transferProver = await core.prover('transfer');
+const prove = transferProver.prove.bind(transferProver);
+const afterProof = (fn) => { transferProver.prove = async (inputs) => { const out = await prove(inputs); transferProver.prove = prove; await fn(); return out; }; };
+const bobSigner = core.useDemo(bobAddress).signer;
+core.useDemo(alice);
+afterProof(() => submitDeposit(core.client, bobSigner, bobAddress, alice, 2n * XLM));
+check('money that arrives in between does not stop the payment', !!(await core.send(device, bobAddress, XLM)).hash);
+afterProof(() => core.merge());
+const moved = await refusal(() => core.send(device, bobAddress, XLM));
+check('a merge in between, as from another tab, is refused by the network and said in plain words', /balance most likely changed/.test(core.explain(moved)));
+await device.sync();
+check('nothing was lost: 23 XLM, checked against the chain', device.state.spendable.v === 23n * XLM && device.checked.ok);
+
+console.log('7. The proof of the first payment');
 const ask = () => { const k = generateKeys(); return { label: '', secret: k.rR, request: newRequest(k) }; };
 const mine = ask();
 const other = ask();
