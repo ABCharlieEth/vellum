@@ -21,24 +21,36 @@
   <div>
     <h1>A private account where <em>you</em> choose who can see.</h1>
     <p class="sub">Vellum hides your balance and the amounts you send and receive on Stellar. One viewer that you pick, your accountant, your bank or yourself, can read them. Everyone else sees that a payment happened, not how much.</p>
-    <p class="row"><a class="button primary" href="wallet">Open the wallet</a><a class="button" href="viewer">Become a viewer</a></p>
+    <p class="row"><a class="button primary" href="#try">Try it on testnet</a><a class="button" href="wallet">Open the wallet</a></p>
+    <p class="dim small">No extension, no sign up, test funds only.</p>
   </div>
   <div class="stack-art" aria-hidden="true">
-    <div class="leaf l1"><span>Alice paid Bob</span><b class="veil"></b></div>
+    <div class="leaf l1"><span>Alice paid Bob</span><b class="veil"></b><i>what everyone else reads</i></div>
     <div class="leaf l2"><span>Alice paid Bob</span><b>37.5 XLM</b><i>read by the viewer Alice chose</i></div>
   </div>
+</section>
+
+<section class="sheet" id="try">
+  <h2>Try it, playing both sides</h2>
+  <p>You hold an account and you are also the viewer it chose. Everything runs in this browser, on the real Stellar testnet.</p>
+  <ol class="steps">
+    <li><strong>Be the viewer.</strong> At the <a href="viewer">viewer desk</a>, press "New demo wallet", type a name and a passphrase, and make a viewing key. You get a viewer number.</li>
+    <li><strong>Be the holder.</strong> In the <a href="wallet">wallet</a>, your own number is already picked. Open the account, deposit 100 XLM and merge it.</li>
+    <li><strong>See what they see.</strong> Switch "Read as" between You, Your viewer and Everyone. Then unlock your key at the viewer desk and read the same account from the other side, checked against the chain.</li>
+    <li><strong>Pay someone privately.</strong> Make a second demo wallet, open its account, switch back and pay it. Then prove that one payment at <a href="check">Check a payment</a>.</li>
+  </ol>
 </section>
 
 <section class="sheet">
   <h2>Who sees what</h2>
   <div class="scroll"><table class="matrix">
-    <thead><tr><th></th><th>Everyone</th><th>Your viewer</th><th>Another viewer</th><th>Someone you prove one payment to</th></tr></thead>
+    <thead><tr><th scope="col"><span class="unseen">What</span></th><th scope="col">Everyone</th><th scope="col">Your viewer</th><th scope="col">Another viewer</th><th scope="col">One person you prove a payment to</th></tr></thead>
     <tbody>
-      <tr><th>That your address has an account, and who you pay</th><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
-      <tr><th>Deposits into and withdrawals out of the account</th><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
-      <tr><th>The amount of each private payment</th><td><b class="veil"></b></td><td>yes</td><td><b class="veil"></b></td><td>that one payment</td></tr>
-      <tr><th>Your balance</th><td><b class="veil"></b></td><td>yes</td><td><b class="veil"></b></td><td><b class="veil"></b></td></tr>
-      <tr><th>Moving your funds</th><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+      <tr><th scope="row">That your address has an account, and who you pay</th><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+      <tr><th scope="row">Deposits into and withdrawals out of the account</th><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+      <tr><th scope="row">The amount of each private payment</th><td><b class="veil" role="img" aria-label="hidden"></b></td><td>yes</td><td><b class="veil" role="img" aria-label="hidden"></b></td><td>that one payment</td></tr>
+      <tr><th scope="row">Your balance</th><td><b class="veil" role="img" aria-label="hidden"></b></td><td>yes</td><td><b class="veil" role="img" aria-label="hidden"></b></td><td><b class="veil" role="img" aria-label="hidden"></b></td></tr>
+      <tr><th scope="row">Moving your funds</th><td>no</td><td>no</td><td>no</td><td>no</td></tr>
     </tbody>
   </table></div>
   <p class="dim">When you pay someone, their viewer learns the amount they received, and nothing about your balance.</p>
@@ -66,7 +78,7 @@
     <li>The network keeps about seven days of history. After that, the record in your browser, or your encrypted backup, is the only copy of the numbers needed to spend. The viewer desk reads the last seven days.</li>
     <li>Anyone can deposit into a registered account.</li>
   </ul>
-  <p class="dim small">Registry <span class="mono" data-net="registry"></span><br>Token <span class="mono" data-net="token"></span><br>Proof verifier <span class="mono" data-net="verifier"></span></p>
+  <p class="dim small">Registry <a class="mono" data-net="registry" href="https://stellar.expert/explorer/testnet/contract/CAW2L5PKRVBKKFLIXKUVIRMMDLDKNUEED4D4D45SLNBYQTI4HP5ADPQ3" target="_blank" rel="noopener"></a><br>Token <a class="mono" data-net="token" href="https://stellar.expert/explorer/testnet/contract/CARXO7WVNJYDEX2DMUBLJHLHDSMOOTXNR6GDP3HL7BO3WQ667QB7QKMH" target="_blank" rel="noopener"></a><br>Proof verifier, shared, not ours <a class="mono" data-net="verifier" href="https://stellar.expert/explorer/testnet/contract/CCKP6V2F4JAGQKWI6MR6VMD5Q724ZQR54XIF4PVDRQAYMQQ2F34TB2EF" target="_blank" rel="noopener"></a></p>
 </section>
 </main>
 <footer>

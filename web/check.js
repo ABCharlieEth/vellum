@@ -9,12 +9,12 @@ let result = null;
 function draw() {
   const list = pending();
   const label = h('input', { placeholder: 'Note for yourself, for example Invoice 118 from Alice', maxlength: '80' });
-  const bundle = h('textarea', { rows: '6', placeholder: 'Paste the proof you were sent', spellcheck: 'false' });
+  const bundle = h('textarea', { rows: '6', 'aria-label': 'Proof you were sent', placeholder: 'Paste the proof you were sent', spellcheck: 'false' });
   $('#stage').replaceChildren(
     h('section', { class: 'sheet' },
       h('h2', {}, '1. Ask'),
-      h('p', {}, 'Make a request and send it to the person who says they paid or were paid. It contains a one-time public key and a number, nothing secret. The proof they send back can be read only in this browser, and each request accepts one proof.'),
-      h('div', { class: 'row' }, label, h('button', { class: 'primary', onclick: () => act('Making a request...', async () => {
+      h('p', {}, 'Make a request and send it to the person who says they paid or were paid. They paste it under "Prove this payment" in their Vellum wallet and send you back a proof. The request holds a one-time public key and a number, nothing secret. Only this browser can read the proof, and each request accepts one proof.'),
+      h('form', { class: 'row', onsubmit: (e) => e.preventDefault() }, label, h('button', { class: 'primary', onclick: () => act('Making a request...', async () => {
         const keys = generateKeys();
         store.set('requests', [...pending(), { made: new Date().toISOString(), label: label.value.trim(), secret: keys.rR, request: newRequest(keys) }]);
         draw();
@@ -31,16 +31,18 @@ function draw() {
       h('h2', {}, '2. Check'),
       h('p', {}, 'Paste the proof. This page finds the payment on chain itself, checks the proof against it, and only then opens the amount.'),
       bundle,
-      h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => act('Finding the payment on chain and checking the proof...', async () => {
+      h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => act('Finding the payment on chain and checking the proof, usually some seconds...', async () => {
         let parsed;
+        if (!bundle.value.trim()) throw new Error('Paste the proof first.');
         try { parsed = JSON.parse(bundle.value); } catch { throw new Error('The proof is not complete. Paste all of it.'); }
         if (!pending().length) throw new Error('There is no open request in this browser. A proof only answers the request it was made for.');
         result = await checkBundle(parsed, pending());
         store.set('requests', pending().filter((x) => x.request.nu !== result.request.nu));
         draw();
+        $('.verdict').scrollIntoView({ block: 'center' });
         return 'The proof holds.';
       }) }, 'Check the proof'))),
-    result && verdict(result));
+    ...(result ? [verdict(result)] : []));
 }
 
 function verdict(r) {

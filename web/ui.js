@@ -11,26 +11,68 @@ export function h(tag, props = {}, ...kids) {
     else if (k === 'value') el.value = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
+  if (props?.placeholder && !props['aria-label']) el.setAttribute('aria-label', props.placeholder);
   for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) el.append(kid);
   return el;
 }
 
 export const $ = (selector) => document.querySelector(selector);
 
-/** The one status line of the page. kind: '', 'work', 'good' or 'bad'. */
+/** A field with its name written above it. */
+export const field = (name, input) => h('label', { class: 'field' }, h('span', {}, name), input);
+
+/**
+ * A viewer's name, safe to show. Anyone can write any name into the open registry, so characters
+ * that hide, reorder or pile up text are dropped. h() already puts it on the page as text, never as markup.
+ */
+export function viewerName(name) {
+  const plain = String(name ?? '').normalize('NFC')
+    .replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ').replace(/[\p{Cf}\p{Co}\p{Cn}\p{Cs}\uFFFD]/gu, '')
+    .replace(/(\p{M}{2})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim();
+  return plain || '(no readable name)';
+}
+
+let clock = null;
+/** The one status line of the page. kind: '', 'work', 'good' or 'bad'. Work shows the seconds it has taken. */
 export function say(text, kind = '') {
   const el = $('#status');
   el.textContent = String(text).trim();
   el.className = `status ${kind}`;
   el.hidden = !el.textContent;
+  if (kind !== 'work') { clearInterval(clock); clock = null; return; }
+  const secs = h('span', { class: 'secs', 'aria-hidden': 'true' });
+  el.append(secs);
+  clearInterval(clock);
+  const tick = () => { const s = Math.round((Date.now() - began) / 1000); secs.textContent = s > 1 ? ` ${s} s` : ''; };
+  tick();
+  clock = setInterval(tick, 1000);
+}
+
+/** explain() covers the known failures. What is left of a raw network answer goes behind one plain sentence. */
+function inWords(error) {
+  const text = explain(error);
+  if (/error #10\)/.test(text)) return 'The wallet does not hold enough public XLM for this.'; // the XLM token contract's own code
+  if (!/HostError|Error\((Contract|WasmVm|Auth|Value|Budget|Storage|Context)|Diagnostic|scv[A-Z]|^\s*[[{]|\n/.test(text)) return text;
+  const code = text.match(/Error\(\w+, #?\w+\)/)?.[0];
+  return `The network refused this step. Refresh and try again${code ? `. If it happens again, the code is ${code}` : ''}.`;
 }
 
 let working = false;
+let began = 0;
+// While one action runs, a second press or Enter must not start another: greyed buttons still take the keyboard.
+for (const kind of ['submit', 'click']) {
+  document.addEventListener(kind, (e) => {
+    if (!working || (kind === 'click' && !e.target.closest?.('button'))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+}
 /** Run one action at a time, with the page's buttons locked and failures put into words. */
 export async function act(label, fn) {
   // An action started from inside another one runs as part of it: same lock, and its failure is the outer one's.
   if (working) return (await fn((text) => say(text, 'work'))) ?? true;
   working = true;
+  began = Date.now();
   document.body.classList.add('working');
   say(label, 'work');
   try {
@@ -39,7 +81,7 @@ export async function act(label, fn) {
     return done ?? true;
   } catch (e) {
     console.error(e);
-    say(explain(e), 'bad');
+    say(inWords(e), 'bad');
     return undefined;
   } finally {
     working = false;
@@ -53,13 +95,22 @@ export function when(line) {
   return `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
 }
 
-export const veil = (label = 'hidden') => h('span', { class: 'veil', title: label, 'aria-label': label });
+export const veil = (label = 'hidden') => h('span', { class: 'veil', role: 'img', title: label, 'aria-label': label });
 export const xlm = (v) => (v === null || v === undefined ? veil('not readable') : h('span', { class: 'num' }, `${fmt(v)} XLM`));
 
 export async function copy(text, button) {
-  await navigator.clipboard.writeText(text);
-  const was = button.textContent;
-  button.textContent = 'Copied';
+  const was = button.dataset.label ||= button.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = 'Copied';
+  } catch {
+    // The browser may refuse the clipboard: copy the older way, through a field that is gone again at once.
+    const area = h('textarea', { value: text, readonly: true });
+    document.body.append(area);
+    area.select();
+    button.textContent = document.execCommand('copy') ? 'Copied' : 'Copy was blocked';
+    area.remove();
+  }
   setTimeout(() => { button.textContent = was; }, 1400);
 }
 
@@ -84,10 +135,10 @@ export function walletBar(changed) {
         h('option', { value: '' }, session.kind === 'demo' ? 'Switch demo wallet' : 'Use a demo wallet'),
         list.map((w) => h('option', { value: w.address }, `${w.name}, ${short(w.address)}`)))
       : null;
-    const make = h('button', { onclick: () => act('Making a testnet wallet and asking the faucet for funds...', async () => { await newDemoWallet(); draw(); await changed(); return 'Demo wallet ready, funded with testnet XLM.'; }) }, 'New demo wallet');
+    const make = h('button', { class: session.address ? '' : 'primary', onclick: () => act('Making a testnet wallet and asking the faucet for funds...', async () => { await newDemoWallet(); draw(); await changed(); return 'Demo wallet ready, funded with testnet XLM.'; }) }, 'New demo wallet');
     const freighter = h('button', { onclick: () => act('Waiting for Freighter...', async () => { await useFreighter(); draw(); await changed(); return 'Freighter connected.'; }) }, 'Connect Freighter');
     if (!session.address) {
-      root.replaceChildren(h('div', { class: 'who' }, h('strong', {}, 'No wallet connected'), h('span', { class: 'dim' }, 'Testnet only. A demo wallet is a throwaway key kept in this browser.')),
+      root.replaceChildren(h('div', { class: 'who' }, h('strong', {}, 'No wallet connected'), h('span', { class: 'dim' }, 'No extension needed: a demo wallet is a throwaway testnet key kept in this browser.')),
         h('div', { class: 'row' }, make, picker, freighter));
       return;
     }
