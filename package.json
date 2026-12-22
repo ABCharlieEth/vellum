@@ -14,6 +14,7 @@
     "start": "node server/main.mjs",
     "walk": "node scripts/walk.mjs",
     "freighter": "node scripts/freighter.mjs",
+    "record": "node scripts/record.mjs",
     "test": "cargo test",
     "demo": "node scripts/demo.mjs"
   },

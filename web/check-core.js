@@ -20,7 +20,11 @@ export async function checkBundle(bundle, requests) {
     } catch (e) { last = e; }
   }
   const stage = last?.stage;
-  if (stage === 'resolve-event') throw new Error('The payment this proof points to was not found on chain. It may be older than the seven days of history the network keeps.');
+  if (stage === 'resolve-event') {
+    const { oldestLedger } = await client.server.getHealth(); // fails here when it was the network that did not answer
+    if (Number(bundle.refE.ledger) < oldestLedger) throw new Error('The payment this proof points to is older than the seven days of history the network keeps, so it can no longer be checked.');
+    throw new Error('The payment this proof points to was not found on chain.');
+  }
   if (stage === 'verify-proof' || stage === 'decrypt') throw new Error('The proof does not hold for any open request in this browser. It may answer a request made elsewhere, or it was changed.');
   throw last || new Error('The proof could not be checked.');
 }
