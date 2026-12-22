@@ -141,9 +141,9 @@ Said plainly, because a privacy tool that overstates itself is worse than none.
   amounts and balances are hidden.
 - **A viewer cannot be changed** after the account opens. The protocol has no call for it.
 - **Seven days of history.** The RPC keeps about seven days of events and no indexer is set up. The wallet
-  keeps its own encrypted record in the browser and offers an encrypted backup; without either, a balance older than
-  that cannot be spent from a new device. The viewer desk reads the last seven days only and says so when an
-  account is older.
+  keeps its own encrypted record in the browser and offers an encrypted backup; without either, a balance older
+  than that cannot be spent from a new device. The viewer desk reads the last seven days only and says so when
+  an account is older.
 - **Freighter is tested against a stand-in, not against the real extension.** `npm run freighter` runs the
   wallet page's Freighter path on testnet (connect, open an account, deposit, merge, a private payment, reload
   and the same key again; and wallet locked, wrong network, a rejected signature, an unfunded account) with a
