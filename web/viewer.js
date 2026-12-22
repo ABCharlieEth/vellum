@@ -38,7 +38,7 @@ function make() {
         await read(made.id);
         return `You are viewer ${made.id}. Download the key file, then give your number or link to the people you will read for.`;
       }); } }, field('Name holders will see', name), field('Passphrase that locks the key', pass), h('button', { class: 'primary' }, 'Make a viewing key and enroll it'))
-      : h('p', { class: 'dim' }, 'Connect a wallet above to enroll a new key. Enrolling is one small transaction. Reading with a key you already hold needs no wallet.'));
+      : h('p', { class: 'dim' }, 'Connect a wallet above to enroll a new key. Enrolling is one transaction, with a network fee of over 200 test XLM today; a demo wallet starts with 10,000. Reading with a key you already hold needs no wallet.'));
 }
 
 function held() {
