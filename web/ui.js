@@ -54,6 +54,8 @@ function inWords(error) {
   if (/error #10\)/.test(text)) return 'The wallet does not hold enough public XLM for this.'; // the XLM token contract's own code
   const refused = text.match(/rejected the operation \(error #(\d+)\)/);
   if (refused) return `The contract refused this step, so nothing changed. Refresh and try again. If it happens again, the code is ${refused[1]}.`;
+  if (/preflight queue full/.test(text)) return 'The public testnet node is busy, so this step was not sent. Wait a moment and try again.';
+  if (/too many requests|\b(429|502|503|504)\b/i.test(text)) return 'The public testnet node is busy and did not answer. Wait a moment, refresh, and then try again.';
   if (/failed on-chain/.test(text)) return 'The network took the transaction but it failed, so nothing changed apart from its fee. Refresh and try again.';
   if (!/HostError|Error\((Contract|WasmVm|Auth|Value|Budget|Storage|Context)|Diagnostic|scv[A-Z]|^\s*[[{]|\n/.test(text)) return text;
   const code = text.match(/Error\(\w+, #?\w+\)/)?.[0];
