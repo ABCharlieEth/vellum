@@ -2,7 +2,7 @@
    what a viewer may read shows through in amber. */
 :root {
   --table: #e7ece9; --film: rgba(255, 255, 255, .66); --edge: rgba(18, 48, 58, .16); --ink: #12242b; --dim: #56686e;
-  --deep: #12303a; --read: #a35a12; --good: #17694a; --bad: #a3271f; --line: rgba(18, 48, 58, .11);
+  --deep: #12303a; --read: #9a5410; --good: #17694a; --bad: #a3271f; --line: rgba(18, 48, 58, .11);
   --sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
