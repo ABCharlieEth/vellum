@@ -30,3 +30,6 @@ impl VellumToken {
 impl ConfidentialToken for VellumToken {
     type Hooks = NoHooks;
 }
+
+#[cfg(test)]
+mod test;
