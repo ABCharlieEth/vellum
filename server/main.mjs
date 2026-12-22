@@ -17,22 +17,17 @@ const TYPES = {
 };
 
 createServer(async (req, res) => {
-  const path = new URL(req.url, 'http://x').pathname;
-  let file;
-  if (PAGES[path]) file = join(PUBLIC, PAGES[path]);
-  else {
-    file = normalize(join(PUBLIC, path));
-    if (!file.startsWith(PUBLIC + '/')) file = null;
-  }
   const head = {
     'Cross-Origin-Opener-Policy': 'same-origin',
-    'Cross-Origin-Embedder-Policy': 'credentialless',
+    'Cross-Origin-Embedder-Policy': 'require-corp',
     'Cross-Origin-Resource-Policy': 'same-origin',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
   };
   try {
-    if (!file || (req.method !== 'GET' && req.method !== 'HEAD')) throw new Error('no');
+    const path = new URL(`http://x${req.url}`).pathname; // a request line it cannot read is a 404, not a crash
+    const file = normalize(join(PUBLIC, PAGES[path] || path));
+    if (!file.startsWith(PUBLIC + '/') || (req.method !== 'GET' && req.method !== 'HEAD')) throw new Error('no');
     const body = await readFile(file);
     res.writeHead(200, { ...head, 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(req.method === 'HEAD' ? undefined : body);

@@ -17,7 +17,8 @@ async function isolate() {
   if (sessionStorage.getItem('vellum:isolating')) return false; // tried already in this tab, do not loop
   sessionStorage.setItem('vellum:isolating', '1');
   await navigator.serviceWorker.register(new URL('../sw.js', import.meta.url));
-  await navigator.serviceWorker.ready;
+  const ready = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(r, 8000))]);
+  if (!ready) return false; // the worker never came up, start without it
   location.reload();
   return true;
 }
