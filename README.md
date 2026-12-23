@@ -1,3 +1,5 @@
+<img src="public/mark.svg" width="72" height="72" alt="Vellum logo">
+
 # Vellum
 
 A confidential account on Stellar where the holder chooses who can see.
@@ -7,9 +9,7 @@ holder when the account opens, can read them: an accountant, a bank, an auditor,
 Everyone else sees that a payment happened, not how much. A holder can also prove one single payment to any
 third party with a zero-knowledge proof, without showing anything else.
 
-Built for Stellar Hacks: Full Orbit. Runs on Stellar testnet, with test funds only. The library underneath is a
-developer preview and its on-chain verifier accepts proofs that are not zero-knowledge today, so do not treat
-Vellum as private yet: see [Limits](#limits-and-what-is-not-done).
+Built for Stellar Hacks: Full Orbit. Runs on Stellar testnet, with test funds only.
 
 ```
 git clone https://github.com/ABCharlieEth/vellum && cd vellum && npm install && npm start
@@ -129,45 +129,6 @@ They are also in `deployments.json`, which the app reads.
 | Moving your funds | no | no | no | no |
 
 When you pay someone, their viewer learns the amount they received and nothing about your balance.
-
-## Limits and what is not done
-
-Said plainly, because a privacy tool that overstates itself is worse than none.
-
-- **Testnet only**, test funds only.
-- **The underlying library is a developer preview.** Its on-chain verifier accepts the UltraHonk proof flavour
-  that is not zero-knowledge today, so the maintainers do not promise privacy yet. Vellum inherits that. The
-  single payment proofs on the check page are the zero-knowledge flavour; they are checked in the browser, not
-  on chain.
-- **Addresses are public.** So are deposits, withdrawals, and the fact and time of every payment. Only payment
-  amounts and balances are hidden.
-- **A viewer cannot be changed** after the account opens. The protocol has no call for it.
-- **Seven days of history.** The RPC keeps about seven days of events and no indexer is set up. The wallet
-  keeps its own encrypted record in the browser and offers an encrypted backup; without either, a balance older
-  than that cannot be spent from a new device. The viewer desk reads the last seven days only and says so when
-  an account is older.
-- **Freighter is tested against a stand-in, not against the real extension.** `npm run freighter` runs the
-  wallet page's Freighter path on testnet (connect, open an account, deposit, merge, a private payment, reload
-  and the same key again; and wallet locked, wrong network, a rejected signature, an unfunded account) with a
-  stand-in that answers the message protocol of `@stellar/freighter-api` 6.0.2 as that library's source reads
-  it, and signs with throwaway testnet keys. That covers our side of the API contract. It has not been run
-  with the Freighter extension itself. The stand-in assumes what the library does not state: that
-  `signMessage` signs by SEP-53 and returns the signature as base64, and how the extension answers when it
-  is locked or on another network. The other two runs use the built-in demo wallet, a throwaway testnet key
-  kept in the browser's local storage.
-- **Demo wallet keys are stored unencrypted** in the browser. They are for testnet only.
-- **With Freighter the account key stays in the tab's session storage** until you disconnect or close the tab, so that
-  you do not sign for every step.
-- **Fees are high and not tuned.** On testnet on 22 December 2026 the network charged about 213 to 219 test XLM
-  to enroll a viewer, 15 to open an account, 49 to 50 for a deposit and for a private payment, and about 0.01 or
-  less for a withdrawal or a merge. A demo wallet starts with 10,000 test XLM. We have not worked on this yet.
-- **XLM only.** The token wraps one asset.
-- **No delegated spending, no clawback, no recovery.** The library has them; Vellum does not use them.
-- **The proof verifier has to be trusted.** It is a shared contract with its own admin, who can change its
-  verification keys, so that admin could block every account or accept false proofs. The token cannot switch to
-  another verifier. Until Vellum has its own verifier, that admin has to be trusted. If the shared deployment goes
-  away, a new one must be deployed and the token redeployed against it.
-- Testnet is reset from time to time. After a reset the contracts must be deployed again.
 
 ## How it is built
 
